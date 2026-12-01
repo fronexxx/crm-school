@@ -68,8 +68,8 @@ const OrderComponent = ({order, groups, onUpdated, currentUserId, onGroupCreated
                 <td>{order.course_format || '-'}</td>
                 <td>{order.course_type || '-'}</td>
                 <td>{order.status ?? '-'}</td>
-                <td>{order.sum ?? '-'}</td>
-                <td>{order.already_paid ?? '-'}</td>
+                <td>{order.sum || '-'}</td>
+                <td>{order.already_paid || '-'}</td>
                 <td>{group?.name ?? '-'}</td>
                 <td>{formDate(order.created_at)}</td>
                 <td>{order.manager?.first_name ?? '-'}</td>

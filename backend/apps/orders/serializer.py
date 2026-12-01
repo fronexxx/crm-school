@@ -51,12 +51,22 @@ class OrderSerializer(serializers.ModelSerializer):
         except ValueError as e:
             raise serializers.ValidationError(str(e))
 
+    def validate(self, attrs):
+        sum = attrs.get('sum')
+        already_paid = attrs.get('already_paid')
+
+        if already_paid is not None and already_paid !=0:
+            if sum is None or already_paid > sum:
+                raise serializers.ValidationError('Amount must be less than sum or equal')
+
+        return attrs
+
     def validate_age(self, value):
         if value is None:
             return None
 
         if value < 16:
-            raise serializers.ValidationError('Age must be greater than 16 years')
+            raise serializers.ValidationError('Age must be greater than 15 years')
         elif value > 103:
             raise serializers.ValidationError('Age must be less than 103 years')
 

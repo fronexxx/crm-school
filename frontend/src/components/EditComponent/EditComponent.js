@@ -79,7 +79,7 @@ const EditComponent = ({order, onClose, onSave, groups, onGroupCreated}) => {
 
                         <div className="edit-field">
                             <label className="edit-label" htmlFor="sum">Sum</label>
-                            <input id="sum" className="edit-control" type="text" placeholder="Sum" {...register('sum', {setValueAs: numberOrNull})}/>
+                            <input id="sum" className="edit-control" type="number" placeholder="Sum" {...register('sum', {setValueAs: numberOrNull})}/>
                         </div>
 
                         <div className="edit-field">
@@ -89,7 +89,7 @@ const EditComponent = ({order, onClose, onSave, groups, onGroupCreated}) => {
 
                         <div className="edit-field">
                             <label className="edit-label" htmlFor="already_paid">Already Paid</label>
-                            <input id="already_paid" className="edit-control" type="text"
+                            <input id="already_paid" className="edit-control" type="number"
                                    placeholder="Already Paid" {...register('already_paid', {setValueAs: numberOrNull})}/>
                         </div>
 
@@ -125,7 +125,7 @@ const EditComponent = ({order, onClose, onSave, groups, onGroupCreated}) => {
 
                         <div className="edit-field">
                             <label className="edit-label" htmlFor="age">Age</label>
-                            <input id="age" className="edit-control" type="text" placeholder="Age" {...register('age', {setValueAs: numberOrNull})}/>
+                            <input id="age" className="edit-control" type="number" placeholder="Age" {...register('age', {setValueAs: numberOrNull})}/>
                         </div>
 
                         <div className="edit-field">
