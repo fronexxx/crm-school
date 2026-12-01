@@ -27,7 +27,8 @@ const urls = {
         createActivationToken: (id) => `${manager}/${id}/activation-token`,
         activateManager: (token) => `${manager}/activate/${token}`,
         recoveryToken: (id) => `${manager}/${id}/recovery-token`,
-        recoveryPassword: (recoveryToken) => `${manager}/recovery-password/${recoveryToken}`
+        recoveryPassword: (recoveryToken) => `${manager}/recovery-password/${recoveryToken}`,
+        verifyToken: `${manager}/verify-token`
     }
 };
 

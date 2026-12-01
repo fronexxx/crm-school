@@ -118,7 +118,7 @@ class ManagerActivateView(GenericAPIView):
 
 class ManagerRecoveryTokenView(GenericAPIView):
     permission_classes = (IsAdmin, )
-    queryset = UserModel.objects.filter(role=RoleChoices.MANAGER)
+    queryset = UserModel.objects.all()
 
     def post(self, request, *args, **kwargs):
         user = self.get_object()
@@ -156,6 +156,34 @@ class ManagerRecoveryPasswordView(GenericAPIView):
         token_obj.blacklist()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+class VerifyActionTokenView(GenericAPIView):
+    permission_classes = (AllowAny, )
+    authentication_classes = []
+
+    @atomic
+    def post(self, request, *args, **kwargs):
+        token = request.data.get('token')
+        token_type = request.data.get('token_type')
+
+        if token_type == 'activate':
+            token_class = ActivateToken
+        elif token_type == 'recovery':
+            token_class = RecoveryToken
+        else:
+            raise ValidationError('Invalid token type')
+
+        user, token_obj = JWTService.verify_token(token, token_class)
+
+        if user.is_banned:
+            raise ValidationError('The manager is banned!')
+
+        if token_type == 'activate' and user.is_active:
+            raise ValidationError('The manager is already activated!')
+
+        if token_type == 'recovery' and not user.is_active:
+            raise ValidationError('The manager has not been activated yet!')
+
+        return Response(status=status.HTTP_200_OK)
 class SelfManagerView(RetrieveAPIView):
     permission_classes = (IsAuthenticated, )
     serializer_class = UserSerializer

@@ -15,15 +15,15 @@ class LoginSerializer(TokenObtainPairSerializer):
         password = attrs.get('password', '')
         user = UserModel.objects.filter(email=email).first()
 
-        if user:
-           if user.is_banned and user.check_password(password):
-               raise AuthenticationFailed('Ваш акаунт заблоковано. Зверніться до адміністратора.')
 
-           if not user.is_active and not user.is_banned and not user.has_usable_password:
-               raise AuthenticationFailed('Акаунт ще не активовано.')
+        if user:
+            if user.is_banned:
+                if user.check_password(password):
+                    raise AuthenticationFailed(
+                        'Ваш акаунт заблоковано. Зверніться до адміністратора.'
+                    )
+
+            if not user.is_active and not user.is_banned:
+                raise AuthenticationFailed('Акаунт ще не активовано.')
 
         return super().validate(attrs)
-
-
-
-

@@ -1,10 +1,14 @@
 import {useNavigate} from "react-router-dom";
 import {useForm} from "react-hook-form";
 import '../LoginComponent/LoginCard.css';
+import {useEffect, useState} from "react";
+import {managerService} from "../../services/managerService";
 
-const SetPasswordComponent = ({title, onSubmitPassword}) => {
+const SetPasswordComponent = ({title, onSubmitPassword, tokenData}) => {
     const navigate = useNavigate();
     const {handleSubmit, register, getValues, setError, formState: {errors, isSubmitting}} = useForm();
+    const [isTokenValid, setIsTokenValid] = useState(false);
+    const [isCheckingToken, setIsCheckingToken] = useState(true);
 
     const onSubmit = async (data) => {
         try {
@@ -15,6 +19,27 @@ const SetPasswordComponent = ({title, onSubmitPassword}) => {
         }
     };
 
+    useEffect(() => {
+        managerService.verifyToken(tokenData)
+            .then(() => setIsTokenValid(true))
+            .catch((e) => setError('root', {message: e.message}))
+            .finally(() => setIsCheckingToken(false));
+    }, [tokenData, setError]);
+
+    if (isCheckingToken) {
+        return <div>Checking link...</div>;
+    }
+
+    if (!isTokenValid) {
+        return (
+            <div className="login-page">
+                <div className="login-card">
+                    <h1 className="login-title">Invalid or expired link</h1>
+                    {errors.root && <p className="login-form-error">{errors.root.message}</p>}
+                </div>
+            </div>
+        );
+    }
     return (
         <div className="login-page">
             <form className="login-card" onSubmit={handleSubmit(onSubmit)} noValidate>

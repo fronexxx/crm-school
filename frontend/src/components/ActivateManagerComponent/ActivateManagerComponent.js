@@ -9,6 +9,7 @@ const ActivateManagerComponent = () => {
         <SetPasswordComponent
             title="Set Password"
             onSubmitPassword={(data) => managerService.activateManager(token, data)}
+            tokenData={{token, token_type: 'activate'}}
         />
     );
 };

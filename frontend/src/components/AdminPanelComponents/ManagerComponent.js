@@ -3,21 +3,33 @@ import './Manager.css';
 import {managerService} from "../../services/managerService";
 import {useRequest} from "../../hooks/useRequest";
 import {useState} from "react";
+import {useUser} from "../UserContext/UserProvider";
 
 const ManagerComponent = ({manager, onUpdated}) => {
     const {run, error, setError} = useRequest();
     const [activationLink, setActivationLink] = useState(null);
     const [recoveryLink, setRecoveryLink] = useState(null);
     const [copied, setCopied] = useState(false);
+    const [loading, setLoading] = useState(false)
+    const {me} = useUser();
+
+    const isSelf = me?.id === manager.id;
+    const notActive = !manager.is_active;
+    const isBanned = manager.is_banned;
 
     const handleOnActivate = async (id) => {
-        const value = await run(() => managerService.createActivationToken(id));
-        if (value) {
-            setActivationLink(`${window.location.origin}/activate/${value.token}`);
-            setTimeout(() => setActivationLink(null), 20000);
+        setLoading(true);
+        try {
+            const value = await run(() => managerService.createActivationToken(id));
+            if (value) {
+                setActivationLink(`${window.location.origin}/activate/${value.token}`);
+                setTimeout(() => setActivationLink(null), 20000);
+            }
+        } finally {
+            setLoading(false);
         }
-
     };
+
 
     const handleActivationCopy = async () => {
         try {
@@ -31,11 +43,16 @@ const ManagerComponent = ({manager, onUpdated}) => {
     };
 
     const handleOnRecoveryPassword = async (id) => {
-        const value = await run(() => managerService.recoveryToken(id));
+        setLoading(true)
+        try {
+            const value = await run(() => managerService.recoveryToken(id));
 
-        if (value) {
-            setRecoveryLink(`${window.location.origin}/recovery/${value.recovery_token}`);
-            setTimeout(() => setRecoveryLink(null), 20000);
+            if (value) {
+                setRecoveryLink(`${window.location.origin}/recovery/${value.recovery_token}`);
+                setTimeout(() => setRecoveryLink(null), 20000);
+            }
+        } finally {
+            setLoading(false)
         }
     };
 
@@ -51,13 +68,23 @@ const ManagerComponent = ({manager, onUpdated}) => {
     };
 
     const handleOnBan = async (id) => {
-        await run(() => managerService.banManager(id));
-        onUpdated();
+        setLoading(true)
+        try {
+            await run(() => managerService.banManager(id));
+            await onUpdated();
+        } finally {
+            setLoading(false)
+        }
     };
 
     const handleOnUnBan = async (id) => {
-        await run(() => managerService.unbanManager(id));
-        onUpdated();
+        setLoading(true)
+        try {
+            await run(() => managerService.unbanManager(id));
+            await onUpdated();
+        } finally {
+            setLoading(false)
+        }
     };
 
     return (
@@ -87,19 +114,22 @@ const ManagerComponent = ({manager, onUpdated}) => {
                         ? <button className="manager-btn manager-btn--activate" type="button" onClick={handleRecoveryCopy}>
                             {copied ? 'COPIED' : 'COPY TO CLIPBOARD'}
                         </button>
-                        : <button className="manager-btn manager-btn--activate" type="button" onClick={() => handleOnRecoveryPassword(manager.id)}>
+                        : <button className="manager-btn manager-btn--activate" type="button" disabled={loading} onClick={() => handleOnRecoveryPassword(manager.id)}>
                             RECOVERY PASSWORD
                         </button>
                     : activationLink
                         ? <button className="manager-btn manager-btn--activate" type="button" onClick={handleActivationCopy}>
                             {copied ? 'COPIED' : 'COPY TO CLIPBOARD'}
                         </button>
-                        : <button className="manager-btn manager-btn--activate" type="button" onClick={() => handleOnActivate(manager.id)}>
+                        : <button className="manager-btn manager-btn--activate" type="button" disabled={isBanned || loading} onClick={() => handleOnActivate(manager.id)}>
                             ACTIVATE
                         </button>
                 }
-                <button className="manager-btn manager-btn--ban" type="button" onClick={() => handleOnBan(manager.id)}>BAN</button>
-                <button className="manager-btn manager-btn--unban" type="button" onClick={() => handleOnUnBan(manager.id)}>UNBAN</button>
+                <button className="manager-btn manager-btn--ban" type="button" disabled={isBanned || loading || isSelf || notActive}  onClick={() => handleOnBan(manager.id)}>BAN
+                </button>
+                <button className="manager-btn manager-btn--unban" type="button" disabled={!isBanned || loading || isSelf}
+                        onClick={() => handleOnUnBan(manager.id)}>UNBAN
+                </button>
             </div>
             {error && <p className="manager-error">{error}</p>}
         </div>

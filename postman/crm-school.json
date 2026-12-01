@@ -554,6 +554,55 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Verify Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "text",
+                  "uuid": "99492ed0-2196-4ba7-9bd1-fc3f221108cc"
+                },
+                {
+                  "key": "type",
+                  "value": "recovery",
+                  "type": "text",
+                  "uuid": "857f77f0-140d-49b7-b57c-bc7392cec164"
+                },
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "text",
+                  "uuid": "cf15d300-df93-4e7b-90f3-cb1164cb984f",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "activate",
+                  "type": "text",
+                  "uuid": "ba359021-60e2-440a-b794-9a7ba50e6df2",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/manager/verify-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "manager",
+                "verify-token"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }
@@ -649,10 +698,6 @@
       "key": "recoveryToken",
       "value": "",
       "type": "string"
-    },
-    {
-      "key": "access",
-      "value": ""
     }
   ]
 }

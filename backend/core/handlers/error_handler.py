@@ -4,7 +4,8 @@ from rest_framework.views import exception_handler
 
 def error_handler(exc: Exception, context: dict):
     handlers = {
-        "JWTException": _jwt_validation_exception_handler
+        "JWTException": _jwt_validation_exception_handler,
+        "ActionTokenException": _action_token_exception_handler
     }
 
     response = exception_handler(exc, context)
@@ -18,3 +19,6 @@ def error_handler(exc: Exception, context: dict):
 
 def _jwt_validation_exception_handler(exc, context):
     return Response({'detail': 'JWT is expired or invalid'}, status.HTTP_401_UNAUTHORIZED)
+
+def _action_token_exception_handler(exc, context):
+    return Response({'detail': 'Action token is expired or invalid'}, status.HTTP_400_BAD_REQUEST)

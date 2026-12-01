@@ -40,6 +40,11 @@ const managerService = {
     recoveryPassword: async (recoveryToken, data) => {
         await axiosInstance.post(urls.managers.recoveryPassword(recoveryToken), data);
     },
+    verifyToken: async (data) => {
+        await axiosInstance.post(urls.managers.verifyToken, data);
+
+    },
+
 };
 
 export {
