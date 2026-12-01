@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "CRM School API",
+    "description": "Works right after import: baseUrl is preset and the admin is logged in automatically. To use another port, edit the baseUrl variable of the collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{access}}", "type": "string"}]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('access')) {",
+          "    pm.sendRequest({",
+          "        url: pm.collectionVariables.get('baseUrl') + '/auth',",
+          "        method: 'POST',",
+          "        header: {'Content-Type': 'application/json'},",
+          "        body: {",
+          "            mode: 'raw',",
+          "            raw: JSON.stringify({",
+          "                email: pm.collectionVariables.get('adminEmail'),",
+          "                password: pm.collectionVariables.get('adminPassword')",
+          "            })",
+          "        }",
+          "    }, function (err, res) {",
+          "        if (!err && res.code === 200) {",
+          "            const data = res.json();",
+          "            pm.collectionVariables.set('access', data.access);",
+          "            pm.collectionVariables.set('refresh', data.refresh);",
+          "        }",
+          "    });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code === 401) {",
+          "    pm.collectionVariables.unset('access');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:6665/api", "type": "string"},
+    {"key": "adminEmail", "value": "admin@gmail.com", "type": "string"},
+    {"key": "adminPassword", "value": "admin", "type": "string"},
+    {"key": "access", "value": "", "type": "string"},
+    {"key": "refresh", "value": "", "type": "string"},
+    {"key": "orderId", "value": "1", "type": "string"},
+    {"key": "managerId", "value": "2", "type": "string"},
+    {"key": "activationToken", "value": "", "type": "string"},
+    {"key": "recoveryToken", "value": "", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "if (pm.response.code === 200) {",
+            "    const data = pm.response.json();",
+            "    pm.collectionVariables.set('access', data.access);",
+            "    pm.collectionVariables.set('refresh', data.refresh);",
+            "}"
+          ]}}],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "url": "{{baseUrl}}/auth",
+            "body": {"mode": "raw", "raw": "{\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}", "options": {"raw": {"language": "json"}}},
+            "description": "Login. Saves access and refresh tokens into collection variables."
+          }
+        },
+        {
+          "name": "Refresh token",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "if (pm.response.code === 200) {",
+            "    const data = pm.response.json();",
+            "    pm.collectionVariables.set('access', data.access);",
+            "    if (data.refresh) { pm.collectionVariables.set('refresh', data.refresh); }",
+            "}"
+          ]}}],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {"mode": "raw", "raw": "{\"refresh\": \"{{refresh}}\"}", "options": {"raw": {"language": "json"}}}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders?page=1&order=-id",
+            "description": "Filters: name, surname, email, phone, age, course, course_format, course_type, status, group, start_date, end_date (YYYY-MM-DD), my=true. Sorting: order=name or order=-name."
+          }
+        },
+        {
+          "name": "Update order",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/orders/{{orderId}}",
+            "body": {"mode": "raw", "raw": "{\"status\": \"in_work\", \"sum\": 10000, \"already_paid\": 1000}", "options": {"raw": {"language": "json"}}},
+            "description": "Only the manager the order is assigned to. Status new releases the order."
+          }
+        },
+        {
+          "name": "Get comments",
+          "request": {"method": "GET", "url": "{{baseUrl}}/orders/{{orderId}}/comment"}
+        },
+        {
+          "name": "Add comment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders/{{orderId}}/comment",
+            "body": {"mode": "raw", "raw": "{\"text\": \"Called the client\"}", "options": {"raw": {"language": "json"}}},
+            "description": "The first comment under a free order assigns it to the author."
+          }
+        },
+        {
+          "name": "List groups",
+          "request": {"method": "GET", "url": "{{baseUrl}}/orders/groups"}
+        },
+        {
+          "name": "Create group",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders/groups",
+            "body": {"mode": "raw", "raw": "{\"name\": \"group-2026-1\"}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "Statistic",
+          "request": {"method": "GET", "url": "{{baseUrl}}/orders/statistic"}
+        },
+        {
+          "name": "Choices (courses, formats, types, statuses)",
+          "request": {"method": "GET", "url": "{{baseUrl}}/orders/choices"}
+        },
+        {
+          "name": "Export to Excel",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders/excel?status=new",
+            "description": "Returns an .xlsx file. Use the Send and Download button. Accepts the same filters as List orders; the page parameter is ignored."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Managers (admin only)",
+      "item": [
+        {
+          "name": "Me",
+          "request": {"method": "GET", "url": "{{baseUrl}}/manager/me"}
+        },
+        {
+          "name": "List managers",
+          "request": {"method": "GET", "url": "{{baseUrl}}/manager?page=1"}
+        },
+        {
+          "name": "Create manager",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/manager",
+            "body": {"mode": "raw", "raw": "{\"email\": \"manager@example.com\", \"first_name\": \"Ivan\", \"last_name\": \"Petrenko\"}", "options": {"raw": {"language": "json"}}},
+            "description": "Creates an inactive manager without a password."
+          }
+        },
+        {
+          "name": "Ban manager",
+          "request": {"method": "PATCH", "url": "{{baseUrl}}/manager/{{managerId}}/ban"}
+        },
+        {
+          "name": "Unban manager",
+          "request": {"method": "PATCH", "url": "{{baseUrl}}/manager/{{managerId}}/unban"}
+        },
+        {
+          "name": "Create activation token",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "if (pm.response.code === 200) {",
+            "    pm.collectionVariables.set('activationToken', pm.response.json().token);",
+            "}"
+          ]}}],
+          "request": {"method": "POST", "url": "{{baseUrl}}/manager/{{managerId}}/activation-token"}
+        },
+        {
+          "name": "Activate manager (set password)",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "url": "{{baseUrl}}/manager/activate/{{activationToken}}",
+            "body": {"mode": "raw", "raw": "{\"password\": \"Str0ngPass!2026\", \"confirm_password\": \"Str0ngPass!2026\"}", "options": {"raw": {"language": "json"}}},
+            "description": "Public request. The token is single-use."
+          }
+        },
+        {
+          "name": "Create recovery token",
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "if (pm.response.code === 200) {",
+            "    pm.collectionVariables.set('recoveryToken', pm.response.json().recovery_token);",
+            "}"
+          ]}}],
+          "request": {"method": "POST", "url": "{{baseUrl}}/manager/{{managerId}}/recovery-token"}
+        },
+        {
+          "name": "Recovery password",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "url": "{{baseUrl}}/manager/recovery-password/{{recoveryToken}}",
+            "body": {"mode": "raw", "raw": "{\"password\": \"NewStr0ngPass!2026\", \"confirm_password\": \"NewStr0ngPass!2026\"}", "options": {"raw": {"language": "json"}}}
+          }
+        }
+      ]
+    }
+  ]
+}

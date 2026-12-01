@@ -103,6 +103,6 @@ Password: admin
 
 The Postman collection is available in the repository:
 
-`postman/crm-postman-collection.json`
+`postman/crm-school.json`
 
 Import this file into Postman to access the API requests and test the backend endpoints.
