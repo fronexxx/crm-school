@@ -17,14 +17,16 @@
             {
               "listen": "test",
               "script": {
-                "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "    const data = pm.response.json();",
                   "    pm.collectionVariables.set('access', data.access);",
                   "    pm.collectionVariables.set('refresh', data.refresh);",
                   "}"
-                ]
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
@@ -565,29 +567,29 @@
               "urlencoded": [
                 {
                   "key": "token",
-                  "value": "",
+                  "value": "{{activationToken}}",
                   "type": "text",
-                  "uuid": "99492ed0-2196-4ba7-9bd1-fc3f221108cc"
+                  "uuid": "99492ed0-2196-4ba7-9bd1-fc3f221108cc",
+                  "disabled": true
                 },
                 {
-                  "key": "type",
-                  "value": "recovery",
+                  "key": "token_type",
+                  "value": "activate",
                   "type": "text",
-                  "uuid": "857f77f0-140d-49b7-b57c-bc7392cec164"
+                  "uuid": "857f77f0-140d-49b7-b57c-bc7392cec164",
+                  "disabled": true
                 },
                 {
                   "key": "token",
-                  "value": "",
+                  "value": "{{recoveryToken}}",
                   "type": "text",
-                  "uuid": "cf15d300-df93-4e7b-90f3-cb1164cb984f",
-                  "disabled": true
+                  "uuid": "cf15d300-df93-4e7b-90f3-cb1164cb984f"
                 },
                 {
-                  "key": "type",
-                  "value": "activate",
+                  "key": "token_type",
+                  "value": "recovery",
                   "type": "text",
-                  "uuid": "ba359021-60e2-440a-b794-9a7ba50e6df2",
-                  "disabled": true
+                  "uuid": "ba359021-60e2-440a-b794-9a7ba50e6df2"
                 }
               ]
             },
@@ -698,6 +700,10 @@
       "key": "recoveryToken",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "access",
+      "value": ""
     }
   ]
 }
