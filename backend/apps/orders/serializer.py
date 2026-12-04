@@ -45,6 +45,8 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'created_at', 'utm', 'msg')
 
 
+
+
     def validate_phone(self, value):
         try:
             return normalize_phone(value)
@@ -54,6 +56,15 @@ class OrderSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         sum = attrs.get('sum')
         already_paid = attrs.get('already_paid')
+        pattern = r"[a-zA-Zа-яА-ЯіІїЇєЄґҐ\s'-]+"
+
+        for field in ('name', 'surname'):
+            value = attrs.get(field)
+
+            if value is not None and not re.match(pattern, value):
+                raise serializers.ValidationError({
+                    field: 'Only letters, spaces, hyphens and apostrophes are allowed.'
+                })
 
         if already_paid is not None and already_paid !=0:
             if sum is None or already_paid > sum:

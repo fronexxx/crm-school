@@ -4,6 +4,7 @@ import {managerService} from "../../services/managerService";
 import {useRequest} from "../../hooks/useRequest";
 import {useState} from "react";
 import {useUser} from "../UserContext/UserProvider";
+import {STATUS_LABELS} from "../../constants/statuses";
 
 const ManagerComponent = ({manager, onUpdated}) => {
     const {run, error, setError} = useRequest();
@@ -107,6 +108,14 @@ const ManagerComponent = ({manager, onUpdated}) => {
             <div className="manager-total">
                 <span className="manager-total-label">total</span>
                 <span className="manager-total-value">{manager.total}</span>
+                <div className="manager-stats">
+                    {Object.entries(STATUS_LABELS).map(([key, label]) => (
+                        <span className="manager-stat" key={key}>
+                <span className="manager-stat-label">{label}</span>
+                <span className="manager-stat-value">{manager.statistic[key]}</span>
+            </span>
+                    ))}
+                </div>
             </div>
             <div className="manager-actions">
                 {manager.is_active
@@ -125,7 +134,8 @@ const ManagerComponent = ({manager, onUpdated}) => {
                             ACTIVATE
                         </button>
                 }
-                <button className="manager-btn manager-btn--ban" type="button" disabled={isBanned || loading || isSelf || notActive}  onClick={() => handleOnBan(manager.id)}>BAN
+                <button className="manager-btn manager-btn--ban" type="button" disabled={isBanned || loading || isSelf || notActive}
+                        onClick={() => handleOnBan(manager.id)}>BAN
                 </button>
                 <button className="manager-btn manager-btn--unban" type="button" disabled={!isBanned || loading || isSelf}
                         onClick={() => handleOnUnBan(manager.id)}>UNBAN

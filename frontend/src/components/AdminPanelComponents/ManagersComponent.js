@@ -4,10 +4,10 @@ import {managerService} from "../../services/managerService";
 import ManagerComponent from "./ManagerComponent";
 import './Managers.css';
 import CreateManagerComponent from "./CreateManagerComponent";
+import {useSearchParams} from "react-router-dom";
 
 const ManagersComponent = () => {
     const [managers, setManagers] = useState([]);
-    const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [stat, setStat] = useState({});
@@ -15,6 +15,8 @@ const ManagersComponent = () => {
         prev: false,
         next: false
     });
+    const [searchParams, setSearchParams] = useSearchParams();
+    const page = Number(searchParams.get('page') || 1);
     const {run, error} = useRequest();
 
     const openModalButton = () => {
@@ -34,7 +36,7 @@ const ManagersComponent = () => {
             });
 
             setManagers(value.managers);
-        } else if (!silent){
+        } else if (!silent) {
             setManagers([]);
         }
 
@@ -47,7 +49,12 @@ const ManagersComponent = () => {
     const handleSave = async (data) => {
         await managerService.createManager(data);
         setIsModalOpen(false);
-        void loadManagers()
+
+        if (page === 1) {
+            void loadManagers();
+        } else {
+            changePage(1);
+        }
     };
 
     useEffect(() => {
@@ -70,7 +77,11 @@ const ManagersComponent = () => {
 
 
     const changePage = (p) => {
-        setPage(p);
+        setSearchParams(prev => {
+            const params = new URLSearchParams(prev);
+            params.set('page', p);
+            return params
+        });
         window.scroll({top: 0, behavior: 'smooth'});
     };
 

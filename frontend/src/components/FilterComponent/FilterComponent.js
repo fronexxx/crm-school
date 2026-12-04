@@ -1,78 +1,107 @@
 import {useSearchParams} from "react-router-dom";
 import {useForm, useWatch} from "react-hook-form";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {ordersService} from "../../services/ordersService";
 import './Filter.css';
 import {FiFile, FiRefreshCcw} from "react-icons/fi";
 import {useRequest} from "../../hooks/useRequest";
 import {downloadFile} from "../../utils/downloadFile";
 
+
+const FILTER_KEYS = [
+    'name', 'surname', 'email', 'phone', 'age', 'course', 'course_format',
+    'course_type', 'status', 'group', 'start_date', 'end_date',
+];
+
+const readFilters = (params) => ({
+    ...Object.fromEntries(FILTER_KEYS.map(key => [key, params.get(key) ?? ''])),
+    my: params.get('my') === 'true',
+});
+
 const FilterComponent = ({groups}) => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [choices, setChoices] = useState(null);
     const [exporting, setExporting] = useState(false);
-    const {error, run} = useRequest();
+    const {run, error} = useRequest();
+
+    const {register, control, reset, getValues} = useForm({
+        defaultValues: readFilters(searchParams),
+    });
+    const filters = useWatch({control});
+
+    const paramsRef = useRef(searchParams);
+    paramsRef.current = searchParams;
+
+    const timerRef = useRef(null);
+    const pageAtStartRef = useRef(null);
+    const syncedRef = useRef(JSON.stringify(readFilters(searchParams)));
+
+    const applyFilters = () => {
+        if (!timerRef.current) {
+            pageAtStartRef.current = paramsRef.current.get('page');
+        }
+        clearTimeout(timerRef.current);
+
+        timerRef.current = setTimeout(() => {
+            timerRef.current = null;
+
+            const values = getValues();
+            const params = new URLSearchParams(paramsRef.current);
+
+            FILTER_KEYS.forEach(key => {
+                const value = String(values[key] ?? '').trim();
+                if (value) params.set(key, value);
+                else params.delete(key);
+            });
+
+            if (values.my) params.set('my', 'true');
+            else params.delete('my');
+
+            if (params.toString() === paramsRef.current.toString()) return;
+
+            if (params.get('page') === pageAtStartRef.current) {
+                params.delete('page');
+            }
+
+            syncedRef.current = JSON.stringify(readFilters(params));
+            setSearchParams(params);
+        }, 800);
+    };
+
+    useEffect(() => {
+        const serialized = JSON.stringify(readFilters(searchParams));
+
+        if (serialized === syncedRef.current) return;
+
+        syncedRef.current = serialized;
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+        reset(readFilters(searchParams));
+    }, [searchParams, reset]);
+
+    useEffect(() => {
+        ordersService.getOrderChoices().then(value => setChoices(value));
+    }, []);
+
+    useEffect(() => {
+        if (choices) {
+            syncedRef.current = JSON.stringify(readFilters(paramsRef.current));
+            reset(readFilters(paramsRef.current));
+        }
+    }, [choices, groups, reset]);
+
+    useEffect(() => () => clearTimeout(timerRef.current), []);
 
     const handleExport = async () => {
         setExporting(true);
-        const blob = await run(() => ordersService.exportExcel(Object.fromEntries(searchParams)));
+        const blob = await run(() => ordersService.exportExcel(Object.fromEntries(paramsRef.current)));
         setExporting(false);
 
         if (blob) downloadFile(blob, 'orders.xlsx');
     };
 
-    const {register, control, reset} = useForm({
-        defaultValues: {
-            name: searchParams.get('name') || '',
-            surname: searchParams.get('surname') || '',
-            email: searchParams.get('email') || '',
-            phone: searchParams.get('phone') || '',
-            age: searchParams.get('age') || '',
-            course: searchParams.get('course') || '',
-            course_format: searchParams.get('course_format') || '',
-            course_type: searchParams.get('course_type') || '',
-            status: searchParams.get('status') || '',
-            sum: searchParams.get('sum') || '',
-            already_paid: searchParams.get('already_paid') || '',
-            group: searchParams.get('group') || '',
-            start_date: searchParams.get('start_date') || '',
-            end_date: searchParams.get('end_date') || '',
-            my: searchParams.get('my') || ''
-        },
-    });
-
-    const filters = useWatch({control});
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            setSearchParams(prev => {
-                const params = new URLSearchParams(prev);
-
-                Object.entries(filters).forEach(([key, value]) => {
-                    const valueString = String(value).trim().toLowerCase();
-                    if (valueString && valueString !== 'false') {
-                        params.set(key, value);
-                        if (params.get('page')) {
-                            params.delete('page');
-                        }
-                    } else {
-                        params.delete(key);
-                    }
-                });
-                return params;
-            });
-        }, 800);
-        return () => clearTimeout(timeout);
-    }, [filters]);
-
-    useEffect(() => {
-        ordersService.getOrderChoices().then(value => {
-            setChoices(value)
-        });
-    }, []);
-
     return (
-        <div className="orders-filters">
+        <div className="orders-filters" onChange={applyFilters}>
             <form className="orders-filters-form">
                 <input className="orders-filter-input" type="text" {...register('name')} placeholder="Name"/>
                 <input className="orders-filter-input" type="text" {...register('surname')} placeholder="Surname"/>
@@ -144,8 +173,7 @@ const FilterComponent = ({groups}) => {
 
                     <div className="orders-filter-actions">
                         <button className="orders-filter-button orders-filter-button--reset" type="button" title="reload page" onClick={() => {
-                            reset();
-                            window.location.href = '/orders';
+                            window.location.reload();
                         }}>
                             <FiRefreshCcw/>
                         </button>

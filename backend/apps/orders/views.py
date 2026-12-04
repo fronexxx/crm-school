@@ -17,6 +17,7 @@ from apps.orders.models import OrderModel, GroupModel
 from apps.orders.serializer import CommentSerializer, GroupSerializer, OrderSerializer
 from apps.user.permissions import IsAdmin
 from core.constants.choices import StatusChoices, CourseChoices, CourseFormatChoices, CourseTypeChoices
+from core.utils.normilize_excel import append_row
 
 HEADERS = ['id', 'name', 'surname', 'email', 'phone', 'age', 'course', 'course_format',
            'course_type', 'status', 'sum', 'alreadyPaid', 'group', 'created_at', 'manager']
@@ -62,7 +63,7 @@ class ListCreateGroupView(ListCreateAPIView):
 
 
 class ListOrdersView(ListAPIView):
-    queryset = OrderModel.objects.all()
+    queryset = OrderModel.objects.select_related('manager', 'group')
     serializer_class = OrderSerializer
     filterset_class = OrderFilter
 
@@ -81,7 +82,7 @@ class OrderExcelView(ListOrdersView):
             cell.font = Font(bold=True)
 
         for order in orders:
-            ws.append([
+            append_row(ws, [
                 order.id,
                 order.name,
                 order.surname,

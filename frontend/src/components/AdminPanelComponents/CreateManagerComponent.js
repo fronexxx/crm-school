@@ -30,9 +30,12 @@ const CreateManagerComponent = ({onSave, onCancel}) => {
                 <h2 className="create-title">Create manager</h2>
                 <form className="create-form" onSubmit={handleSubmit(saveManager)} noValidate>
                     <div className="create-fields">
-                        <input className="create-control" type="email" {...register('email')} placeholder={'Email'} required/>
-                        <input className="create-control" type="text" {...register('first_name')} placeholder={'Name'} required/>
-                        <input className="create-control" type="text" {...register('last_name')} placeholder={'Surname'} required/>
+                        <input className="create-control" type="email" {...register('email', {maxLength: {value: 255, message: 'Email must be at most 255 characters'}})} placeholder={'Email'} required/>
+                        {errors.email && <p className="create-field-error">{errors.email.message}</p>}
+                        <input className="create-control" type="text" {...register('first_name', {maxLength: {value: 255, message: 'Name must be at most 255 characters'}})} placeholder={'Name'} required/>
+                        {errors.first_name && <p className="create-field-error">{errors.first_name.message}</p>}
+                        <input className="create-control" type="text" {...register('last_name', { maxLength: {value: 255, message: 'Surname must be at most 255 characters'}})} placeholder={'Surname'} required/>
+                        {errors.last_name && <p className="create-field-error">{errors.last_name.message}</p>}
                     </div>
                     {errors.root && <p className="create-error">{errors.root.message}</p>}
                     <div className="create-actions">

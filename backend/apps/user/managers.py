@@ -1,7 +1,7 @@
 from django.contrib.auth.base_user import BaseUserManager
-from django.db.models import Count
+from django.db.models import Count, Q
 
-from core.constants.choices import RoleChoices
+from core.constants.choices import RoleChoices, StatusChoices
 
 
 class UserManager(BaseUserManager):
@@ -30,4 +30,7 @@ class UserManager(BaseUserManager):
         return user
 
     def with_total(self):
-        return self.annotate(total=Count('orders'))
+        return self.annotate(
+            total=Count('orders', distinct=True),
+            **{f'count_{status}': Count('orders', filter=Q(orders__status=status), distinct=True) for status in StatusChoices.values},
+        )

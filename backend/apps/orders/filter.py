@@ -38,7 +38,7 @@ class OrderFilter(filters.FilterSet):
             'email',
             'phone',
             'created_at',
-            'manager',
+            ('manager__first_name', 'manager'),
         )
     )
 

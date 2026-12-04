@@ -47,6 +47,13 @@
     gap: 12px;
 }
 
+.create-field-error {
+    margin: -6px 0 0;
+    color: #b42318;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
 .create-control {
     box-sizing: border-box;
     width: 100%;

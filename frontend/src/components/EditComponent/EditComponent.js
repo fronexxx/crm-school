@@ -29,7 +29,7 @@ const EditComponent = ({order, onClose, onSave, groups, onGroupCreated}) => {
     const editUpdatedData = async (data) => {
         try {
             await onSave(order.id, data);
-        }catch (e) {
+        } catch (e) {
             setError('root', {message: e.message})
 
         }
@@ -74,7 +74,12 @@ const EditComponent = ({order, onClose, onSave, groups, onGroupCreated}) => {
 
                         <div className="edit-field">
                             <label className="edit-label" htmlFor="name">Name</label>
-                            <input id="name" className="edit-control" type="text" placeholder="Name" {...register('name')}/>
+                            <input id="name" className="edit-control" type="text" placeholder="Name" {...register('name')} onChange={(e) => {
+                                e.target.value = e.target.value.replace(
+                                    /[^a-zA-Zа-яА-ЯіІїЇєЄґҐ\s-]/g,
+                                    ''
+                                );
+                            }}/>
                         </div>
 
                         <div className="edit-field">
@@ -84,7 +89,12 @@ const EditComponent = ({order, onClose, onSave, groups, onGroupCreated}) => {
 
                         <div className="edit-field">
                             <label className="edit-label" htmlFor="surname">Surname</label>
-                            <input id="surname" className="edit-control" type="text" placeholder="Surname" {...register('surname')}/>
+                            <input id="surname" className="edit-control" type="text" placeholder="Surname" {...register('surname')} onChange={(e) => {
+                                e.target.value = e.target.value.replace(
+                                    /[^a-zA-Zа-яА-ЯіІїЇєЄґҐ\s-]/g,
+                                    ''
+                                );
+                            }}/>
                         </div>
 
                         <div className="edit-field">

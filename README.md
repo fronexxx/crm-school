@@ -106,3 +106,7 @@ The Postman collection is available in the repository:
 `postman/crm-school.json`
 
 Import this file into Postman to access the API requests and test the backend endpoints.
+
+## Additionally
+- To completely reset the page, click on the logo. But if you just want to refresh the page without losing your filters, click the “reload page” button. 
+ 
