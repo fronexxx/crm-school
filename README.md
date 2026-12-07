@@ -108,5 +108,8 @@ The Postman collection is available in the repository:
 Import this file into Postman to access the API requests and test the backend endpoints.
 
 ## Additionally
-- To completely reset the page, click on the logo. But if you just want to refresh the page without losing your filters, click the “reload page” button. 
+
+- To completely reset the page, click on the logo. But if you just want to refresh the page without losing your filters, click the “reload page” button.
+- The SSL certificate issued by Aiven is stored in `backend/certs/ca.pem`. The `MYSQL_SSL_CA=/app/certs/ca.pem` variable in `.env` points to it.
+- All credentials of the cloud database (user, password, host, port, database name) are stored in the `.env` file in the project root, next to `docker-compose.yml`. 
  
