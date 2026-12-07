@@ -86,9 +86,9 @@ The frontend is served by Nginx.
 
 After successful startup, the application is available at:
 
-- **CRM Application:** [http://localhost]
-- **Backend API:** [http://localhost/api/]
-- **API Documentation:** [http://localhost/api/doc]
+- **CRM Application:** [http://localhost](http://localhost)
+- **Backend API:** [http://localhost/api/](http://localhost/api/)
+- **API Documentation:** [http://localhost/api/doc](http://localhost/api/doc)
 
 ## Default Administrator Account
 
